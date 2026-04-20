@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>the10xworker — Find your AI edge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0D12;
+    --bg-raised: #141821;
+    --bg-card: #1A1F2C;
+    --border: #252B38;
+    --border-strong: #3A4254;
+    --text: #F0F2F7;
+    --text-muted: #9AA3B5;
+    --text-dim: #6B7489;
+    --accent: #F59E0B;
+    --accent-hover: #FBBF24;
+    --accent-dim: rgba(245, 158, 11, 0.12);
+    --accent-line: rgba(245, 158, 11, 0.3);
+    --success: #34D399;
+    --warn: #FBBF24;
+    --info: #60A5FA;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(245, 158, 11, 0.06), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(96, 165, 250, 0.04), transparent),
+      var(--bg);
+  }
+
+  h1, h2, h3, h4 { font-family: 'Fraunces', serif; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .brand .ten { font-weight: 800; color: var(--accent); }
+  .brand .suffix { color: var(--text-muted); font-weight: 300; }
+
+  .privacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-raised);
+  }
+  .privacy-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 40px;
+    transition: opacity 0.3s;
+  }
+  .progress-wrap.hidden { display: none; }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* Steps */
+  .step {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .step.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-heading {
+    font-size: 36px;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+  .step-sub {
+    color: var(--text-muted);
+    font-size: 17px;
+    margin-bottom: 32px;
+    max-width: 620px;
+  }
+
+  /* Routing cards */
+  .route-cards { display: grid; gap: 16px; margin-top: 24px; }
+  .route-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 17px;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .route-card:hover {
+    border-color: var(--accent);
+    background: var(--bg-card);
+    transform: translateY(-1px);
+  }
+  .route-card .arrow {
+    color: var(--accent);
+    font-size: 20px;
+    transition: transform 0.2s;
+  }
+  .route-card:hover .arrow { transform: translateX(4px); }
+
+  .route-message {
+    background: var(--bg-raised);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    margin-top: 24px;
+    display: none;
+  }
+  .route-message.visible { display: block; }
+  .route-message p { margin-bottom: 16px; color: var(--text-muted); }
+  .route-message .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* Inputs */
+  label { display: block; margin-bottom: 10px; font-weight: 500; font-size: 15px; }
+  label .required { color: var(--accent); margin-left: 4px; }
+
+  .field { margin-bottom: 28px; }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Checkbox grid */
+  .task-grid { display: grid; gap: 12px; }
+  .task-item {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    transition: all 0.2s;
+  }
+  .task-item.selected {
+    border-color: var(--accent);
+    background: var(--bg-card);
+  }
+  .task-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    user-select: none;
+  }
+  .task-checkbox {
+    appearance: none;
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--bg);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .task-checkbox:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .task-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 6px;
+    width: 5px; height: 10px;
+    border: solid var(--bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .task-followup {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .task-item.selected .task-followup { display: block; }
+  .task-followup-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .percent-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .percent-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .percent-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .percent-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  /* Sliders */
+  .slider-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .slider-value {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    height: 24px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-top: -7px;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+  .slider-hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Radio cards */
+  .radio-group { display: grid; gap: 10px; }
+  .radio-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    font-size: 15px;
+  }
+  .radio-card:hover { border-color: var(--border-strong); }
+  .radio-card input[type="radio"] {
+    appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .radio-card input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+  .radio-card input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .radio-card:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--bg-card);
+  }
+
+  /* Typing test */
+  .typing-test {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-top: 16px;
+  }
+  .typing-passage {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    padding: 16px;
+    background: var(--bg);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    border-left: 3px solid var(--accent-line);
+  }
+  .typing-input {
+    width: 100%;
+    min-height: 90px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    resize: vertical;
+  }
+  .typing-input:focus { outline: none; border-color: var(--accent); }
+  .typing-input:disabled { opacity: 0.5; cursor: not-allowed; }
+  .typing-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .typing-timer {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .typing-result {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius);
+    display: none;
+  }
+  .typing-result.visible { display: block; }
+  .typing-result .wpm {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .typing-result .context { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+  /* Buttons */
+  .btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.005em;
+  }
+  .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg-raised); color: var(--text); border-color: var(--border-strong); }
+
+  .btn-secondary {
+    background: var(--bg-raised);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--bg-card); border-color: var(--accent); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Inline notes */
+  .inline-note {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--bg-raised);
+    border-left: 3px solid var(--info);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--text-muted);
+    display: none;
+  }
+  .inline-note.visible { display: block; }
+  .inline-note strong { color: var(--text); }
+
+  /* Section titles within a step */
+  .field-group-title {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    margin: 32px 0 14px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .field-group-title:first-of-type { margin-top: 0; }
+
+  /* RESULTS */
+  .results-header {
+    text-align: left;
+    margin-bottom: 32px;
+  }
+  .results-header h2 {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .results-header .accent { color: var(--accent); }
+
+  .result-section { margin-bottom: 36px; }
+  .result-section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .profile-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+  }
+  .profile-item .k { font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .profile-item .v { font-size: 15px; color: var(--text); font-weight: 500; }
+
+  /* Standout card */
+  .standout-card {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.02));
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .standout-card::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .standout-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .standout-card h3 {
+    font-size: 26px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .standout-card p {
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* Recommendation cards */
+  .recs { display: grid; gap: 16px; }
+  .rec-scenario {
+    margin-bottom: 24px;
+  }
+  .rec-scenario-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .rec-scenario-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .rec-card {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+  }
+  .rec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .rec-name {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .rec-category {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .rec-category.start { background: rgba(52, 211, 153, 0.1); color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
+  .rec-category.build { background: rgba(96, 165, 250, 0.1); color: var(--info); border-color: rgba(96, 165, 250, 0.3); }
+  .rec-category.invest { background: rgba(251, 191, 36, 0.1); color: var(--warn); border-color: rgba(251, 191, 36, 0.3); }
+
+  .rec-desc { color: var(--text-muted); margin-bottom: 10px; font-size: 15px; }
+  .rec-connection {
+    color: var(--text); font-size: 14px; font-style: italic;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-left: 2px solid var(--accent-line);
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .rec-policy {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rec-policy-icon { font-size: 14px; }
+
+  /* Numbers banner */
+  .numbers-banner {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    text-align: center;
+  }
+  .numbers-primary {
+    font-family: 'Fraunces', serif;
+    font-size: 42px;
+    color: var(--accent);
+    font-weight: 500;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .numbers-secondary {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .numbers-caveat {
+    font-size: 13px;
+    color: var(--text-dim);
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  /* What next */
+  .next-block {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .next-block h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .next-block p {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+
+  /* Optional email capture */
+  .email-opt {
+    background: var(--bg-raised);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 24px;
+  }
+  .email-opt h4 { font-size: 16px; margin-bottom: 6px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  .email-opt p { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+  .email-opt-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .email-opt-fields { display: none; margin-top: 14px; }
+  .email-opt-fields.visible { display: block; }
+  .email-opt-note { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .app { padding: 20px 16px 40px; }
+    .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .step-heading { font-size: 28px; }
+    .step-sub { font-size: 15px; }
+    .results-header h2 { font-size: 30px; }
+    .numbers-primary { font-size: 32px; }
+    .percent-options { grid-template-columns: repeat(2, 1fr); }
+    .profile-card { grid-template-columns: 1fr; }
+    .nav-row { flex-wrap: wrap; gap: 12px; }
+    .standout-card { padding: 22px; }
+    .standout-card h3 { font-size: 22px; }
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; color: black; }
+    .nav-row, .header .privacy-badge, .email-opt { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand">the<span class="ten">10x</span><span class="suffix">worker</span></div>
+    <div class="privacy-badge">No data leaves your browser</div>
+  </div>
+
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-labels">
+      <span id="progressLabel">Step 1 of 5</span>
+      <span>Find your AI edge</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- STEP 0: ROUTING -->
+  <section class="step active" id="step-0">
+    <h1 class="step-heading">Before we start — tell us about you.</h1>
+    <p class="step-sub">This tool is built for employees navigating AI at work. A 30-second routing check makes sure you're in the right place.</p>
+
+    <div class="route-cards">
+      <button class="route-card" onclick="chooseRoute('employed')">
+        <span><strong>I'm employed</strong> — my company decides how AI is used at work</span>
+        <span class="arrow">→</span>
+      </button>
+      <button class="route-card" onclick="chooseRoute('owner')">
+        <span><strong>I'm a business owner</strong> — I control my own technology</span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+
+    <div class="route-message" id="ownerMessage">
+      <p>You might get more from our business calculator. Aiterate is built for people like you — it models the before and after of placing AI at the heart of your business.</p>
+      <div class="actions">
+        <a href="https://aiterate.co.uk" target="_blank" rel="noopener" class="btn">Visit aiterate.co.uk</a>
+        <button class="btn btn-ghost" onclick="continueAsOwner()">Continue anyway →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 1: ROLE -->
+  <section class="step" id="step-1">
+    <h1 class="step-heading">Tell us about your role.</h1>
+    <p class="step-sub">We're not asking for anything sensitive — no company names, no financials. Just a broad picture of what you actually do day to day. The more you tell us, the more specific we can be.</p>
+
+    <div class="field">
+      <label for="jobTitle">Job title / role <span style="color: var(--text-dim); font-weight: 400;">(optional)</span></label>
+      <input type="text" id="jobTitle" placeholder="e.g. Senior Account Manager" />
+    </div>
+
+    <div class="field">
+      <label>Which of these are part of your job?</label>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Tick what applies, then estimate roughly what share of your week each takes.</p>
+      <div class="task-grid" id="taskGrid"></div>
+    </div>
+  </section>
+
+  <!-- STEP 2: WORKING WEEK -->
+  <section class="step" id="step-2">
+    <h1 class="step-heading">How does your week actually look?</h1>
+    <p class="step-sub">We use this to calculate how many hours you could realistically recover — and what that means across a full working year.</p>
+
+    <div class="field">
+      <div class="slider-row">
+        <label for="contracted">Contracted hours per week</label>
+        <span class="slider-value" id="contractedVal">37.5</span>
+      </div>
+      <input type="range" id="contracted" min="16" max="60" step="0.5" value="37.5" />
+    </div>
+
+    <div class="field">
+      <div class="slider-row">
+        <label for="workingDays">Working days per week</label>
+        <span class="slider-value" id="workingDaysVal">5</span>
+      </div>
+      <input type="range" id="workingDays" min="2" max="7" step="0.5" value="5" />
+      <div class="slider-hint">So we calculate a proper daily rate — helpful if you're part-time or compressed.</div>
+    </div>
+
+    <div class="field">
+      <div class="slider-row">
+        <label for="additional">Additional hours you typically work (paid or unpaid)</label>
+        <span class="slider-value" id="additionalVal">0</span>
+      </div>
+      <input type="range" id="additional" min="0" max="25" step="0.5" value="0" />
+      <div class="slider-hint">These are yours to reclaim.</div>
+    </div>
+
+    <div class="field">
+      <label for="leave">Days of annual leave you take per year (including statutory)</label>
+      <input type="number" id="leave" min="0" max="40" value="28" />
+    </div>
+  </section>
+
+  <!-- STEP 3: TOOLS -->
+  <section class="step" id="step-3">
+    <h1 class="step-heading">What tools do you already use?</h1>
+    <p class="step-sub">Understanding your current stack means we can recommend things that complement what you have — not replace it.</p>
+
+    <div class="field-group-title">Workplace productivity suite</div>
+    <div class="radio-group" id="suiteGroup"></div>
+
+    <div class="field-group-title">Communication</div>
+    <div class="task-grid" id="commsGroup" style="gap: 10px;"></div>
+
+    <div class="field-group-title">Project / work management</div>
+    <div class="task-grid" id="pmGroup" style="gap: 10px;"></div>
+
+    <div class="field-group-title">One quick thing — let's check your typing speed</div>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">This takes 60 seconds and gives us a useful data point. Type the passage below as accurately as you can.</p>
+    <div class="typing-test">
+      <div class="typing-passage" id="typingPassage">The quiet hum of a modern office belies how much work still happens by keystroke. Every email sent, every line edited, every note typed into a system is time you spend turning thought into text that someone else can read.</div>
+      <div class="typing-header">
+        <button class="btn btn-secondary" id="typingStart" onclick="startTyping()">Start</button>
+        <div class="typing-timer" id="typingTimer">60</div>
+      </div>
+      <textarea class="typing-input" id="typingInput" placeholder="Click Start, then type here..." disabled></textarea>
+      <div class="typing-result" id="typingResult">
+        <div class="wpm" id="wpmDisplay">0 WPM</div>
+        <div class="context" id="wpmContext"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: AI RIGHT NOW -->
+  <section class="step" id="step-4">
+    <h1 class="step-heading">What AI are you already using?</h1>
+    <p class="step-sub">No judgement — whether you're brand new or already experimenting, we want to meet you where you are.</p>
+
+    <div class="field-group-title">AI tools you currently use</div>
+    <div class="task-grid" id="aiToolsGroup" style="gap: 10px;"></div>
+
+    <div class="field-group-title">Your employer's AI policy <span class="required">*</span></div>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">This is the most important question in the whole tool. It shapes everything we recommend. Be honest — even if the answer is frustrating.</p>
+    <div class="radio-group" id="policyGroup"></div>
+    <div class="inline-note" id="policyNote">
+      <strong>That's more common than you'd think.</strong> We'll show you your opportunity under two scenarios — restrictive and open — so you can see what's at stake either way. The single best thing you can do this week: ask your manager or check your employee handbook.
+    </div>
+  </section>
+
+  <!-- STEP 5: RESULTS -->
+  <section class="step" id="step-5">
+    <div class="results-header">
+      <div class="result-section-label">Your results</div>
+      <h2>Here's your <span class="accent">AI edge</span>.</h2>
+      <p class="step-sub">Based on what you've told us — your role, your week, your tools, your constraints.</p>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">Your profile</div>
+      <div class="profile-card" id="profileCard"></div>
+    </div>
+
+    <div class="result-section" id="standoutSection">
+      <div class="result-section-label">Your biggest lever right now</div>
+      <div class="standout-card" id="standoutCard"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">Your recommendations</div>
+      <div id="recsContainer"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">Your numbers</div>
+      <div class="numbers-banner" id="numbersBanner"></div>
+    </div>
+
+    <div class="result-section">
+      <div class="result-section-label">What next?</div>
+      <div class="next-block">
+        <h4>Build your own AIOS</h4>
+        <p>The next level is a personal AI operating system — where AI handles the routine so you can focus on the work that actually needs you.</p>
+      </div>
+      <div class="next-block">
+        <h4>If you run a business — or have more control than you thought</h4>
+        <p><a href="https://aiterate.co.uk" target="_blank" rel="noopener" style="color: var(--accent);">aiterate.co.uk</a> models the full before-and-after of putting AI at the heart of your business.</p>
+      </div>
+
+      <div class="email-opt">
+        <h4>Want this report emailed to you?</h4>
+        <p>Entirely optional. We don't email unsolicited — this would be a one-off, sent to your own inbox. Nothing stored, nothing on a list.</p>
+        <label class="email-opt-toggle">
+          <input type="checkbox" class="task-checkbox" id="emailOptCheck" onchange="toggleEmailOpt()" />
+          Yes, send me a copy
+        </label>
+        <div class="email-opt-fields" id="emailOptFields">
+          <input type="text" id="emailOptAddress" placeholder="your@email.com" style="margin-top: 8px;" />
+          <div class="email-opt-note">This opens your email client with the report pre-filled. No data is transmitted from this page.</div>
+          <button class="btn" style="margin-top: 10px;" onclick="sendReportEmail()">Open in email</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAV -->
+  <div class="nav-row" id="navRow" style="display: none;">
+    <button class="btn btn-ghost" id="backBtn" onclick="prevStep()">← Back</button>
+    <button class="btn" id="nextBtn" onclick="nextStep()">Continue →</button>
+  </div>
+
+  <div class="footer">
+    the<strong style="color: var(--accent);">10x</strong>worker · Find your AI edge · Everything runs locally in your browser
+  </div>
+
+</div>
+
+<script>
+/* ============ STATE ============ */
+const state = {
+  route: null,
+  step: 0,
+  jobTitle: '',
+  tasks: {},           // { taskKey: '<5'|'5-15'|'15-30'|'>30' }
+  contracted: 37.5,
+  workingDays: 5,
+  additional: 0,
+  leave: 28,
+  suite: null,
+  comms: [],
+  pm: [],
+  wpm: null,
+  aiTools: [],
+  policy: null,
+};
+
+/* ============ TASK DEFINITIONS ============ */
+const TASKS = [
+  { key: 'email_write', label: 'Writing emails and correspondence', recovery: 0.40 },
+  { key: 'email_read', label: 'Reading and triaging emails', recovery: 0.40 },
+  { key: 'drafting', label: 'Drafting documents (reports, proposals, policies)', recovery: 0.50 },
+  { key: 'reviewing', label: 'Reviewing and summarising documents', recovery: 0.40 },
+  { key: 'presentations', label: 'Creating presentations', recovery: 0.45 },
+  { key: 'reporting', label: 'Preparing data for reporting or management information (MI)', recovery: 0.50 },
+  { key: 'research', label: 'Online research and horizon scanning', recovery: 0.55 },
+  { key: 'company_material', label: 'Working from existing company material (OneDrive, SharePoint, Google Drive)', recovery: 0.40 },
+  { key: 'managing', label: 'Supervising or managing others', recovery: 0.10 },
+  { key: 'admin', label: 'Work admin (timesheets, holiday requests, diary/calendar)', recovery: 0.35 },
+  { key: 'meetings', label: 'Attending meetings (team / project / 1:1)', recovery: 0.30 },
+  { key: 'data_entry', label: 'Manual data entry', recovery: 0.65 },
+];
+
+const PERCENT_BANDS = [
+  { key: '<5', label: 'Under 5%', low: 0.01, high: 0.05, mid: 0.025 },
+  { key: '5-15', label: '5–15%', low: 0.05, high: 0.15, mid: 0.10 },
+  { key: '15-30', label: '15–30%', low: 0.15, high: 0.30, mid: 0.225 },
+  { key: '>30', label: 'Over 30%', low: 0.30, high: 0.45, mid: 0.35 },
+];
+
+const SUITE_OPTIONS = [
+  'Microsoft 365 (Word, Excel, Outlook, Teams)',
+  'Google Workspace (Docs, Sheets, Gmail, Meet)',
+  'A mix of both',
+  'Neither / something else',
+];
+
+const COMMS_OPTIONS = [
+  'Email is my primary channel',
+  'Slack',
+  'Microsoft Teams',
+  'Other chat tool',
+];
+
+const PM_OPTIONS = [
+  'Asana / Monday / Trello / Jira (or similar)',
+  'Figma or design tools',
+  'CRM (Salesforce, HubSpot etc.)',
+  'None of the above',
+];
+
+const AI_OPTIONS = [
+  { key: 'voice', label: 'Voice-to-text / dictation (e.g. Wispr Flow, Voice Control)' },
+  { key: 'chatgpt', label: 'ChatGPT' },
+  { key: 'claude', label: 'Claude' },
+  { key: 'copilot', label: 'Microsoft Copilot (within M365)' },
+  { key: 'meeting_ai', label: 'Meeting notetaker (e.g. Fireflies.ai, Otter.ai, Fathom)' },
+  { key: 'image_ai', label: 'Image or design AI (e.g. Midjourney, Adobe Firefly)' },
+  { key: 'code_ai', label: 'Coding assistant (e.g. GitHub Copilot)' },
+  { key: 'other', label: 'Other AI tool' },
+  { key: 'none', label: "I don't currently use any AI tools" },
+];
+
+const POLICY_OPTIONS = [
+  { key: 'prohibited', label: 'My employer prohibits AI tools entirely', multiplier: 0.15 },
+  { key: 'enterprise', label: 'We can only use approved enterprise tools (e.g. Copilot within our M365 licence)', multiplier: 0.50 },
+  { key: 'external_ok', label: "I can use external AI tools at work as long as I don't enter company data", multiplier: 0.80 },
+  { key: 'open', label: 'My employer is broadly open to AI use', multiplier: 1.00 },
+  { key: 'unsure', label: "I'm not sure what the policy is", multiplier: 0.50 },
+];
+
+/* ============ INIT ============ */
+function init() {
+  renderTasks();
+  renderSimpleGroup('suiteGroup', SUITE_OPTIONS, 'suite', 'radio');
+  renderSimpleGroup('commsGroup', COMMS_OPTIONS, 'comms', 'check');
+  renderSimpleGroup('pmGroup', PM_OPTIONS, 'pm', 'check');
+  renderSimpleGroup('aiToolsGroup', AI_OPTIONS.map(o => o.label), 'aiTools', 'check');
+  renderSimpleGroup('policyGroup', POLICY_OPTIONS.map(o => o.label), 'policy', 'radio');
+
+  document.getElementById('contracted').addEventListener('input', e => {
+    state.contracted = parseFloat(e.target.value);
+    document.getElementById('contractedVal').textContent = state.contracted;
+  });
+  document.getElementById('workingDays').addEventListener('input', e => {
+    state.workingDays = parseFloat(e.target.value);
+    document.getElementById('workingDaysVal').textContent = state.workingDays;
+  });
+  document.getElementById('additional').addEventListener('input', e => {
+    state.additional = parseFloat(e.target.value);
+    document.getElementById('additionalVal').textContent = state.additional;
+  });
+  document.getElementById('leave').addEventListener('input', e => {
+    state.leave = parseInt(e.target.value) || 0;
+  });
+  document.getElementById('jobTitle').addEventListener('input', e => {
+    state.jobTitle = e.target.value.trim();
+  });
+}
+
+function renderTasks() {
+  const container = document.getElementById('taskGrid');
+  container.innerHTML = TASKS.map(t => `
+    <div class="task-item" data-task="${t.key}">
+      <label class="task-label">
+        <input type="checkbox" class="task-checkbox" onchange="toggleTask('${t.key}', this.checked)" />
+        ${t.label}
+      </label>
+      <div class="task-followup">
+        <div class="task-followup-label">Roughly what % of your working week?</div>
+        <div class="percent-options">
+          ${PERCENT_BANDS.map(b => `<button class="percent-btn" onclick="setTaskPercent('${t.key}', '${b.key}')">${b.label}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSimpleGroup(containerId, options, stateKey, type) {
+  const container = document.getElementById(containerId);
+  if (type === 'radio') {
+    container.innerHTML = options.map((label, i) => `
+      <label class="radio-card">
+        <input type="radio" name="${stateKey}" value="${i}" onchange="setRadio('${stateKey}', ${i})" />
+        <span>${label}</span>
+      </label>
+    `).join('');
+  } else {
+    container.innerHTML = options.map((label, i) => `
+      <div class="task-item" data-i="${i}">
+        <label class="task-label">
+          <input type="checkbox" class="task-checkbox" onchange="toggleCheck('${stateKey}', ${i}, this.checked)" />
+          ${label}
+        </label>
+      </div>
+    `).join('');
+  }
+}
+
+function toggleTask(key, checked) {
+  const item = document.querySelector(`[data-task="${key}"]`);
+  if (checked) {
+    item.classList.add('selected');
+    if (!state.tasks[key]) state.tasks[key] = '5-15'; // default
+    highlightPercent(key, state.tasks[key]);
+  } else {
+    item.classList.remove('selected');
+    delete state.tasks[key];
+  }
+}
+
+function setTaskPercent(key, band) {
+  state.tasks[key] = band;
+  highlightPercent(key, band);
+}
+
+function highlightPercent(key, band) {
+  const item = document.querySelector(`[data-task="${key}"]`);
+  item.querySelectorAll('.percent-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', PERCENT_BANDS[i].key === band);
+  });
+}
+
+function setRadio(stateKey, i) {
+  state[stateKey] = i;
+  if (stateKey === 'policy') {
+    const policyKey = POLICY_OPTIONS[i].key;
+    document.getElementById('policyNote').classList.toggle('visible', policyKey === 'unsure');
+  }
+}
+
+function toggleCheck(stateKey, i, checked) {
+  if (checked) {
+    if (!state[stateKey].includes(i)) state[stateKey].push(i);
+  } else {
+    state[stateKey] = state[stateKey].filter(v => v !== i);
+  }
+}
+
+/* ============ ROUTING ============ */
+function chooseRoute(r) {
+  if (r === 'owner') {
+    document.getElementById('ownerMessage').classList.add('visible');
+  } else {
+    state.route = 'employed';
+    goToStep(1);
+  }
+}
+function continueAsOwner() {
+  state.route = 'owner';
+  goToStep(1);
+}
+
+/* ============ NAVIGATION ============ */
+function goToStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(`step-${n}`).classList.add('active');
+  state.step = n;
+
+  const showNav = n >= 1;
+  document.getElementById('navRow').style.display = showNav ? 'flex' : 'none';
+  document.getElementById('progressWrap').classList.toggle('hidden', !(n >= 1 && n <= 5));
+
+  if (n >= 1 && n <= 5) {
+    const pct = (n / 5) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Step ${n} of 5`;
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  if (n === 4) nextBtn.textContent = 'See my results →';
+  else if (n === 5) nextBtn.style.display = 'none';
+  else { nextBtn.textContent = 'Continue →'; nextBtn.style.display = 'inline-block'; }
+
+  if (n === 5) renderResults();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep() {
+  // Validation
+  if (state.step === 4 && state.policy === null) {
+    alert('Please select your employer\'s AI policy before continuing — it shapes the entire result.');
+    return;
+  }
+  if (state.step === 1 && Object.keys(state.tasks).length === 0) {
+    alert('Please select at least one task so we can build your profile.');
+    return;
+  }
+  if (state.step < 5) goToStep(state.step + 1);
+}
+function prevStep() {
+  if (state.step > 0) goToStep(state.step - 1);
+}
+
+/* ============ TYPING TEST ============ */
+let typingState = { started: false, startTime: null, timer: null, seconds: 60, passage: '' };
+const TYPING_PASSAGE = "The quiet hum of a modern office belies how much work still happens by keystroke. Every email sent, every line edited, every note typed into a system is time you spend turning thought into text that someone else can read.";
+
+function startTyping() {
+  const input = document.getElementById('typingInput');
+  typingState.started = true;
+  typingState.startTime = Date.now();
+  typingState.seconds = 60;
+  input.disabled = false;
+  input.value = '';
+  input.focus();
+  document.getElementById('typingStart').disabled = true;
+  document.getElementById('typingResult').classList.remove('visible');
+
+  typingState.timer = setInterval(() => {
+    typingState.seconds--;
+    document.getElementById('typingTimer').textContent = typingState.seconds;
+    if (typingState.seconds <= 0) finishTyping();
+  }, 1000);
+}
+
+function finishTyping() {
+  clearInterval(typingState.timer);
+  const input = document.getElementById('typingInput');
+  input.disabled = true;
+  const elapsed = (60 - typingState.seconds) || 60;
+  const chars = input.value.length;
+  const wpm = Math.round((chars / 5) / (elapsed / 60));
+  state.wpm = wpm;
+  document.getElementById('wpmDisplay').textContent = `${wpm} words per minute`;
+  let ctx = '';
+  if (wpm < 35) ctx = "That's on the slower side — voice tools will give you an outsized advantage.";
+  else if (wpm <= 55) ctx = "That's around average for office workers.";
+  else ctx = "You're a fast typist — your gains will come more from AI assistance than from dictation.";
+  document.getElementById('wpmContext').textContent = ctx;
+  document.getElementById('typingResult').classList.add('visible');
+  document.getElementById('typingStart').disabled = false;
+  document.getElementById('typingStart').textContent = 'Try again';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+  const input = document.getElementById('typingInput');
+  input.addEventListener('input', () => {
+    if (typingState.started && input.value.trim() === TYPING_PASSAGE.trim()) {
+      finishTyping();
+    }
+  });
+});
+
+/* ============ CALCULATION ============ */
+function calculateRecovery(policyMultiplierOverride) {
+  const policyMult = policyMultiplierOverride !== undefined
+    ? policyMultiplierOverride
+    : (state.policy !== null ? POLICY_OPTIONS[state.policy].multiplier : 0.5);
+
+  // Adoption discount
+  const aiCount = state.aiTools.filter(i => AI_OPTIONS[i].key !== 'none').length;
+  let adoption = 1.0;
+  if (aiCount >= 3) adoption = 0.55;
+  else if (aiCount >= 1) adoption = 0.75;
+
+  // WPM adjustment
+  const wpmAdj = state.wpm === null ? 1.0 :
+    state.wpm < 35 ? 1.25 :
+    state.wpm <= 55 ? 1.00 : 0.80;
+
+  let lowTotal = 0, highTotal = 0;
+  const taskBreakdown = [];
+
+  Object.entries(state.tasks).forEach(([key, bandKey]) => {
+    const task = TASKS.find(t => t.key === key);
+    const band = PERCENT_BANDS.find(b => b.key === bandKey);
+    if (!task || !band) return;
+
+    const taskHoursLow = state.contracted * band.low;
+    const taskHoursHigh = state.contracted * band.high;
+    const taskHoursMid = state.contracted * band.mid;
+
+    let recovery = task.recovery;
+    // WPM adjustment applies only to email-writing and drafting
+    if (key === 'email_write' || key === 'drafting') recovery = recovery * wpmAdj;
+
+    const effectiveRecovery = recovery * policyMult * adoption;
+
+    const lowHours = taskHoursLow * effectiveRecovery;
+    const highHours = taskHoursHigh * effectiveRecovery;
+    const midHours = taskHoursMid * effectiveRecovery;
+
+    lowTotal += lowHours;
+    highTotal += highHours;
+
+    taskBreakdown.push({
+      task, band, effectiveRecovery, midHours, taskHoursMid, key
+    });
+  });
+
+  // Annual days
+  const workingWeeks = 52 - (state.leave / state.workingDays);
+  const hoursPerDay = state.contracted / state.workingDays;
+  const annualDaysLow = (lowTotal * workingWeeks) / hoursPerDay;
+  const annualDaysHigh = (highTotal * workingWeeks) / hoursPerDay;
+
+  return {
+    lowTotal, highTotal,
+    annualDaysLow, annualDaysHigh,
+    taskBreakdown,
+    policyMult, adoption, wpmAdj
+  };
+}
+
+/* ============ STANDOUT INSIGHT ============ */
+function generateStandoutInsight(calc, scenarioLabel) {
+  const policyKey = state.policy !== null ? POLICY_OPTIONS[state.policy].key : 'unsure';
+
+  // Tiebreaker: rank by midHours * effectiveRecovery (i.e. leverage, not just time)
+  const ranked = [...calc.taskBreakdown].sort((a, b) => {
+    const aLev = a.midHours; // midHours already bakes in recovery × policy × adoption
+    const bLev = b.midHours;
+    return bLev - aLev;
+  });
+
+  if (ranked.length === 0) {
+    return {
+      headline: "We need a bit more to work with",
+      body: "You didn't select any tasks, so we can't pinpoint your biggest lever. Head back to Step 1 and tell us what your week actually looks like."
+    };
+  }
+
+  const top = ranked[0];
+  const taskKey = top.key;
+  const taskLabel = top.task.label.toLowerCase();
+  const jobTitle = state.jobTitle || 'your role';
+
+  // Different insight shapes based on context
+  if (policyKey === 'prohibited') {
+    return {
+      headline: `Your edge this year is investment — not tools at work.`,
+      body: `You spend meaningful time on ${taskLabel}, and that's exactly where AI would help most. Your employer's policy closes that door at work right now, so the real play is using your own time and device to build the skills. When policy changes — or when you next move roles — you'll be the person who already knows how. That's the lever: not this week's productivity, but next year's positioning.`
+    };
+  }
+
+  if (taskKey === 'meetings') {
+    return {
+      headline: `Your meetings are your biggest lever — but not in the way you think.`,
+      body: `You spend a significant share of your week in meetings, which means the highest-leverage change isn't an AI tool at all — it's designing meetings differently. Fewer, shorter, better-prepped. AI notetakers help with the output side, but the real recovery comes from fewer meetings on the calendar. Start there; layer AI on afterwards.`
+    };
+  }
+
+  if ((taskKey === 'email_write' || taskKey === 'email_read') && state.wpm !== null && state.wpm < 35) {
+    return {
+      headline: `Voice-to-text is your highest-leverage single change.`,
+      body: `You spend a big share of your week on email, and your typing speed suggests you're working harder than you need to. Voice dictation tools like Wispr Flow work on your personal device with no company data involved, so even a conservative AI policy doesn't block you. This is where your week changes first.`
+    };
+  }
+
+  if (taskKey === 'research' && (policyKey === 'external_ok' || policyKey === 'open')) {
+    return {
+      headline: `Research is your fastest win.`,
+      body: `You spend real time on research, and your policy allows external AI tools as long as you keep company data out of the prompt. That combination makes Perplexity or ChatGPT an immediate upgrade: the same work, done with more structure, in a fraction of the time. No change-management needed — just a different tab.`
+    };
+  }
+
+  if (taskKey === 'drafting' || taskKey === 'reviewing' || taskKey === 'presentations') {
+    const toolHint = policyKey === 'enterprise' ? 'Copilot in your existing M365 apps' :
+                     (policyKey === 'external_ok' || policyKey === 'open') ? 'Claude or ChatGPT for first-draft generation' :
+                     'AI tools on your own device to build the habit';
+    return {
+      headline: `${top.task.label} is where your week changes first.`,
+      body: `This is the task that eats the largest share of your week, and it's exactly what generative AI is best at. ${toolHint} — feed it your bullet points or outline, get a first draft back, and spend your time editing rather than staring at a blank page. Same output, less grind.`
+    };
+  }
+
+  // Generic fallback
+  return {
+    headline: `${top.task.label} is your biggest lever.`,
+    body: `This is where you spend the most recoverable time, and where AI is most likely to give you back meaningful hours under your current policy. Start here — get one tool working well for this one task — then expand from there. One habit, then the next.`
+  };
+}
+
+/* ============ RECOMMENDATIONS ============ */
+function generateRecommendations(calc, policyOverride) {
+  const policyKey = policyOverride || (state.policy !== null ? POLICY_OPTIONS[state.policy].key : 'unsure');
+  const ranked = [...calc.taskBreakdown].sort((a, b) => b.midHours - a.midHours);
+
+  const recs = [];
+  const usedTools = new Set();
+
+  function addRec(rec) {
+    if (!usedTools.has(rec.name)) {
+      recs.push(rec);
+      usedTools.add(rec.name);
+    }
+  }
+
+  const isProhibited = policyKey === 'prohibited';
+  const isEnterprise = policyKey === 'enterprise';
+  const isExternalOk = policyKey === 'external_ok';
+  const isOpen = policyKey === 'open';
+  const isManager = state.tasks['managing'] !== undefined;
+
+  // Manager-specific first if manager
+  if (isManager && !isProhibited && recs.length < 3) {
+    addRec({
+      name: 'AI-assisted 1:1 and feedback prep',
+      desc: 'Use Claude or ChatGPT to structure feedback, draft performance review notes, and prep 1:1 agendas from rough notes.',
+      connection: `You told us you supervise or manage others — this is often the most underserved time-sink for managers.`,
+      policy: isOpen ? 'safe' : isExternalOk ? 'safe_no_data' : 'personal',
+      category: 'build',
+    });
+  }
+
+  // Walk through ranked tasks
+  for (const item of ranked) {
+    if (recs.length >= 3) break;
+    const key = item.key;
+
+    if (key === 'email_write' || key === 'email_read') {
+      if (state.wpm !== null && state.wpm < 35) {
+        addRec({
+          name: 'Wispr Flow',
+          desc: 'Voice-to-text dictation that works across any app — you speak, it types.',
+          connection: `You spend real time on email and your typing speed suggests dictation will give you an outsized return.`,
+          policy: 'personal_ok',
+          category: 'start',
+        });
+      }
+      if (isOpen || isExternalOk) {
+        addRec({
+          name: 'Claude or ChatGPT for email drafting',
+          desc: 'Paste bullet points of what you want to say, get a polished draft back, edit in place.',
+          connection: `You spend significant time writing emails — this cuts the drafting effort, not the thinking.`,
+          policy: isOpen ? 'safe' : 'safe_no_data',
+          category: 'start',
+        });
+      }
+      if (isEnterprise) {
+        addRec({
+          name: 'Copilot in Outlook',
+          desc: 'If your M365 licence includes it, Copilot can draft and summarise emails inside Outlook itself.',
+          connection: `Your policy allows approved enterprise tools — this is the path of least resistance.`,
+          policy: 'safe',
+          category: 'start',
+        });
+      }
+    }
+
+    if (key === 'research' && (isOpen || isExternalOk)) {
+      addRec({
+        name: 'Perplexity AI',
+        desc: 'Structured research with sources cited — faster and more rigorous than browser search.',
+        connection: `Research is a significant part of your week, and it's outward-facing so no company data needs to leave.`,
+        policy: isOpen ? 'safe' : 'safe_no_data',
+        category: 'start',
+      });
+    }
+
+    if (key === 'drafting') {
+      if (isOpen || isExternalOk) {
+        addRec({
+          name: 'Claude for document drafting',
+          desc: 'Turn bullet points, outlines or notes into full first drafts you can edit down.',
+          connection: `Drafting documents is where your week compounds — getting past the blank page is half the battle.`,
+          policy: isOpen ? 'safe' : 'safe_no_data',
+          category: 'start',
+        });
+      } else if (isEnterprise) {
+        addRec({
+          name: 'Copilot in Word',
+          desc: 'In-app drafting and rewriting inside Word — no copying and pasting between tools.',
+          connection: `Drafting documents is a big slice of your week, and this lives where you already work.`,
+          policy: 'safe',
+          category: 'start',
+        });
+      }
+    }
+
+    if (key === 'presentations' && (isOpen || isExternalOk)) {
+      addRec({
+        name: 'Gamma.app',
+        desc: 'Build presentations from an outline in minutes — export to PowerPoint or share as a web deck.',
+        connection: `Creating presentations is on your task list — Gamma turns the outline step into the whole job.`,
+        policy: isOpen ? 'safe' : 'safe_no_data',
+        category: 'build',
+      });
+    }
+
+    if (key === 'meetings') {
+      if (isOpen) {
+        addRec({
+          name: 'Fireflies.ai or Fathom',
+          desc: 'Meeting notetakers that join calls, transcribe, and produce summaries with action items.',
+          connection: `Meetings take a significant share of your week — this reclaims the post-meeting write-up.`,
+          policy: 'check_first',
+          category: 'build',
+        });
+      } else if (isEnterprise) {
+        addRec({
+          name: 'Teams transcription',
+          desc: 'Native transcription and meeting recap inside Teams — works within your existing M365 stack.',
+          connection: `Your policy favours approved tools, and you spend meaningful time in meetings.`,
+          policy: 'safe',
+          category: 'start',
+        });
+      }
+    }
+
+    if (key === 'reviewing' && (isOpen || isExternalOk)) {
+      addRec({
+        name: 'Claude for document summaries',
+        desc: 'Paste long documents and get structured summaries, key points, or specific answers.',
+        connection: `Reviewing and summarising documents is on your list — this is one of the most reliable AI wins.`,
+        policy: isOpen ? 'safe' : 'safe_no_data',
+        category: 'start',
+      });
+    }
+
+    if (key === 'data_entry' && isOpen) {
+      addRec({
+        name: 'Copilot in Excel / AI-assisted formulas',
+        desc: 'Describe what you want in plain English; Excel Copilot builds the formula or macro.',
+        connection: `Manual data entry is on your list — this is where AI gives the largest proportional return.`,
+        policy: 'safe',
+        category: 'build',
+      });
+    }
+
+    if (key === 'reporting' && (isOpen || isEnterprise)) {
+      addRec({
+        name: 'Copilot in Excel for MI prep',
+        desc: 'Summarise, pivot, and draft commentary on management information data without manual formula work.',
+        connection: `You prepare data for reporting — this collapses the repetitive parts of that workflow.`,
+        policy: 'safe',
+        category: 'build',
+      });
+    }
+  }
+
+  // For prohibited policy: override all cards to "invest in yourself" framing
+  if (isProhibited) {
+    const proRecs = [];
+    if (ranked.some(r => r.key === 'email_write' || r.key === 'email_read')) {
+      proRecs.push({
+        name: 'Wispr Flow (personal device)',
+        desc: 'Voice-to-text dictation — use on your own device for personal writing to build the skill.',
+        connection: `You spend real time on email at work, but the skill you build off-work transfers directly.`,
+        policy: 'personal_only',
+        category: 'invest',
+      });
+    }
+    proRecs.push({
+      name: 'Claude or ChatGPT (personal account, own device)',
+      desc: 'Use for your own projects, learning, side work — so when policy changes you already know what to do.',
+      connection: `Your employer's policy rules this out at work, but the capability gap between you and your peers widens by the month. This closes it on your own terms.`,
+      policy: 'personal_only',
+      category: 'invest',
+    });
+    proRecs.push({
+      name: 'One structured AI course',
+      desc: 'A short, focused course on applied AI for your profession — 4–6 hours, done on personal time.',
+      connection: `The fastest way to be ready for when policy shifts is to already know what you\'d do. This is positioning, not productivity.`,
+      policy: 'personal_only',
+      category: 'invest',
+    });
+    return proRecs.slice(0, 3);
+  }
+
+  return recs.slice(0, 3);
+}
+
+/* ============ RENDER RESULTS ============ */
+function renderResults() {
+  // Profile summary
+  const rankedTasks = Object.entries(state.tasks)
+    .map(([key, bandKey]) => {
+      const task = TASKS.find(t => t.key === key);
+      const band = PERCENT_BANDS.find(b => b.key === bandKey);
+      return task && band ? { label: task.label, mid: band.mid } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.mid - a.mid)
+    .slice(0, 3);
+
+  const aiCount = state.aiTools.filter(i => AI_OPTIONS[i].key !== 'none').length;
+  const aiLabel = aiCount === 0 ? 'None' : aiCount <= 2 ? `Limited (${aiCount} tool${aiCount > 1 ? 's' : ''})` : `Active (${aiCount} tools)`;
+
+  const policyLabel = state.policy !== null ? POLICY_OPTIONS[state.policy].label : 'Not specified';
+  const roleLabel = state.jobTitle || 'Not specified';
+
+  document.getElementById('profileCard').innerHTML = `
+    <div class="profile-item"><div class="k">Role</div><div class="v">${escapeHtml(roleLabel)}</div></div>
+    <div class="profile-item"><div class="k">Weekly hours</div><div class="v">${state.contracted}h contracted${state.additional > 0 ? ` + ${state.additional}h extra` : ''}</div></div>
+    <div class="profile-item"><div class="k">Top tasks</div><div class="v">${rankedTasks.map(t => escapeHtml(t.label.split('(')[0].trim())).join(', ') || '—'}</div></div>
+    <div class="profile-item"><div class="k">Current AI use</div><div class="v">${aiLabel}</div></div>
+    <div class="profile-item" style="grid-column: 1 / -1;"><div class="k">AI policy</div><div class="v">${escapeHtml(policyLabel)}</div></div>
+  `;
+
+  // Handle 'unsure' policy: dual scenario
+  const policyKey = state.policy !== null ? POLICY_OPTIONS[state.policy].key : 'unsure';
+
+  if (policyKey === 'unsure') {
+    // Run both restrictive (0.15) and open (1.00)
+    const calcRestrictive = calculateRecovery(0.15);
+    const calcOpen = calculateRecovery(1.00);
+    const insight = generateStandoutInsight(calcOpen, 'open');
+
+    document.getElementById('standoutCard').innerHTML = `
+      <div class="standout-label">Biggest lever</div>
+      <h3>${escapeHtml(insight.headline)}</h3>
+      <p>${escapeHtml(insight.body)}</p>
+    `;
+
+    const recsContainer = document.getElementById('recsContainer');
+    recsContainer.innerHTML = `
+      <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">You selected "I'm not sure" — so here's what you're potentially leaving on the table. The answer could change your whole picture.</p>
+      <div class="rec-scenario">
+        <div class="rec-scenario-title">If your policy is restrictive</div>
+        <div class="rec-scenario-sub">Assumes prohibited or enterprise-only. Your work-hours options are narrow; personal development becomes the play.</div>
+        <div class="recs">${renderRecCards(generateRecommendations(calcRestrictive, 'prohibited'))}</div>
+      </div>
+      <div class="rec-scenario">
+        <div class="rec-scenario-title">If your policy is open</div>
+        <div class="rec-scenario-sub">Assumes external tools allowed or fully open. Here's what's possible when the door is actually open.</div>
+        <div class="recs">${renderRecCards(generateRecommendations(calcOpen, 'open'))}</div>
+      </div>
+    `;
+
+    document.getElementById('numbersBanner').innerHTML = `
+      <div class="numbers-primary">${calcRestrictive.lowTotal.toFixed(1)}–${calcOpen.highTotal.toFixed(1)} hours/week</div>
+      <div class="numbers-secondary">Between <strong>${Math.round(calcRestrictive.annualDaysLow)}</strong> and <strong>${Math.round(calcOpen.annualDaysHigh)}</strong> working days a year back, depending on your policy.</div>
+      <div class="numbers-caveat">That range is wide on purpose — it's what a conversation with your manager about AI could be worth in real time.</div>
+    `;
+  } else {
+    const calc = calculateRecovery();
+    const insight = generateStandoutInsight(calc, 'primary');
+
+    document.getElementById('standoutCard').innerHTML = `
+      <div class="standout-label">Biggest lever</div>
+      <h3>${escapeHtml(insight.headline)}</h3>
+      <p>${escapeHtml(insight.body)}</p>
+    `;
+
+    const recs = generateRecommendations(calc);
+    document.getElementById('recsContainer').innerHTML = `<div class="recs">${renderRecCards(recs)}</div>`;
+
+    const lowDays = Math.round(calc.annualDaysLow);
+    const highDays = Math.round(calc.annualDaysHigh);
+    document.getElementById('numbersBanner').innerHTML = `
+      <div class="numbers-primary">${calc.lowTotal.toFixed(1)}–${calc.highTotal.toFixed(1)} hours/week</div>
+      <div class="numbers-secondary">Roughly <strong>${lowDays}–${highDays}</strong> working days a year you could get back.</div>
+      <div class="numbers-caveat">This is a model based on your inputs — actual results depend on adoption, tool quality and your specific workflows.</div>
+    `;
+  }
+}
+
+function renderRecCards(recs) {
+  if (recs.length === 0) {
+    return '<p style="color: var(--text-muted);">We need a bit more to generate recommendations. Head back and add a few task percentages.</p>';
+  }
+  return recs.map(r => `
+    <div class="rec-card">
+      <div class="rec-top">
+        <div class="rec-name">${escapeHtml(r.name)}</div>
+        <div class="rec-category ${r.category}">${categoryLabel(r.category)}</div>
+      </div>
+      <div class="rec-desc">${escapeHtml(r.desc)}</div>
+      <div class="rec-connection">${escapeHtml(r.connection)}</div>
+      <div class="rec-policy"><span class="rec-policy-icon">${policyIcon(r.policy)}</span>${policyText(r.policy)}</div>
+    </div>
+  `).join('');
+}
+
+function categoryLabel(c) {
+  return { start: 'Start tomorrow', build: 'Build this quarter', invest: 'Invest in yourself' }[c] || c;
+}
+function policyIcon(p) {
+  return { safe: '✓', safe_no_data: '✓', personal: '⚠', personal_ok: '✓', personal_only: '⚠', check_first: '⚠' }[p] || '·';
+}
+function policyText(p) {
+  return {
+    safe: 'Safe under your policy',
+    safe_no_data: 'Safe — provided no company data goes in',
+    personal: 'Check with your manager first',
+    personal_ok: 'Personal device — no policy conflict',
+    personal_only: 'Personal device / outside work only',
+    check_first: 'Check with your manager first — especially on meeting recording'
+  }[p] || '';
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ EMAIL OPT ============ */
+function toggleEmailOpt() {
+  const fields = document.getElementById('emailOptFields');
+  fields.classList.toggle('visible', document.getElementById('emailOptCheck').checked);
+}
+
+function sendReportEmail() {
+  const addr = document.getElementById('emailOptAddress').value.trim();
+  if (!addr) { alert('Please enter your email address.'); return; }
+
+  const profileText = document.getElementById('profileCard').innerText;
+  const standoutText = document.getElementById('standoutCard').innerText;
+  const recsText = document.getElementById('recsContainer').innerText;
+  const numbersText = document.getElementById('numbersBanner').innerText;
+
+  const body = `Your the10xworker report\n\n` +
+    `--- PROFILE ---\n${profileText}\n\n` +
+    `--- BIGGEST LEVER ---\n${standoutText}\n\n` +
+    `--- RECOMMENDATIONS ---\n${recsText}\n\n` +
+    `--- NUMBERS ---\n${numbersText}\n\n` +
+    `Generated locally at the10xworker.ai — no data was transmitted.`;
+
+  const subject = 'Your the10xworker AI edge report';
+  window.location.href = `mailto:${encodeURIComponent(addr)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+</script>
+</body>
+</html>
